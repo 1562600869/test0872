@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>皮划艇俱乐部管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+        .header p {
+            opacity: 0.9;
+        }
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            color: #6c757d;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab:hover {
+            color: #11998e;
+            background: #e9ecef;
+        }
+        .tab.active {
+            color: #11998e;
+            border-bottom-color: #11998e;
+            background: white;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #11998e;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-edit {
+            background: #3498db;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table th,
+        .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-skill-1 { background: #d4edda; color: #155724; }
+        .badge-skill-2 { background: #cce5ff; color: #004085; }
+        .badge-skill-3 { background: #f8d7da; color: #721c24; }
+        .badge-skill-sea { background: #e2e3e5; color: #383d41; }
+        .badge-skill-casual { background: #fff3cd; color: #856404; }
+        .badge-available { background: #d4edda; color: #155724; }
+        .badge-repair { background: #fff3cd; color: #856404; }
+        .badge-lent { background: #f8d7da; color: #721c24; }
+        .badge-water-lake { background: #cce5ff; color: #004085; }
+        .badge-water-river { background: #d1ecf1; color: #0c5460; }
+        .badge-water-ocean { background: #e2e3e5; color: #383d41; }
+        .badge-water-reservoir { background: #f8d7da; color: #721c24; }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 0;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .stats-card h3 {
+            font-size: 1em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        .stats-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        .history-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        .history-item .date {
+            font-weight: 600;
+            color: #11998e;
+        }
+        .history-item .route {
+            font-size: 1.1em;
+            color: #333;
+            margin: 5px 0;
+        }
+        .history-item .meta {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 90%;
+        }
+        .modal-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .btn-cancel {
+            background: #e9ecef;
+            color: #333;
+        }
+        .btn-cancel:hover {
+            background: #dee2e6;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #f5c6cb;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚣 皮划艇俱乐部管理系统</h1>
+            <p>会员 · 艇只 · 活动 · 一站式管理</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('members')">会员管理</button>
+            <button class="tab" onclick="switchTab('boats')">艇只管理</button>
+            <button class="tab" onclick="switchTab('activities')">活动记录</button>
+            <button class="tab" onclick="switchTab('stats')">统计查询</button>
+        </div>
+
+        <div id="members" class="tab-content active">
+            <h2 class="section-title">会员档案</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="memberNickname" placeholder="输入会员昵称">
+                </div>
+                <div class="form-group">
+                    <label>技术等级</label>
+                    <select id="memberSkill">
+                        <option value="白水1级">白水1级</option>
+                        <option value="白水2级">白水2级</option>
+                        <option value="白水3级">白水3级</option>
+                        <option value="海水">海水</option>
+                        <option value="休闲">休闲</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary" onclick="addMember()">添加会员</button>
+                </div>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>昵称</th>
+                        <th>技术等级</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="membersList"></tbody>
+            </table>
+        </div>
+
+        <div id="boats" class="tab-content">
+            <h2 class="section-title">艇只管理</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>艇名</label>
+                    <input type="text" id="boatName" placeholder="输入艇名">
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <select id="boatType">
+                        <option value="皮划艇">皮划艇</option>
+                        <option value="独木舟">独木舟</option>
+                        <option value="充气艇">充气艇</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="boatStatus">
+                        <option value="可用">可用</option>
+                        <option value="维修中">维修中</option>
+                        <option value="借出">借出</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary" onclick="addBoat()">添加艇只</button>
+                </div>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>艇名</th>
+                        <th>类型</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="boatsList"></tbody>
+            </table>
+        </div>
+
+        <div id="activities" class="tab-content">
+            <h2 class="section-title">活动记录</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" id="activityDate">
+                </div>
+                <div class="form-group">
+                    <label>线路名称</label>
+                    <input type="text" id="activityRoute" placeholder="输入线路名称">
+                </div>
+                <div class="form-group">
+                    <label>时长(小时)</label>
+                    <input type="number" id="activityDuration" step="1" min="1" placeholder="时长">
+                </div>
+                <div class="form-group">
+                    <label>水域类型</label>
+                    <select id="activityWater">
+                        <option value="湖泊">湖泊</option>
+                        <option value="河流">河流</option>
+                        <option value="海洋">海洋</option>
+                        <option value="水库">水库</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group" style="flex: 1; min-width: 100%;">
+                    <label>参与会员</label>
+                    <div class="checkbox-group" id="activityMembers"></div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group" style="flex: 1; min-width: 100%;">
+                    <label>使用艇只</label>
+                    <div class="checkbox-group" id="activityBoats"></div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addActivity()">添加活动记录</button>
+            <div id="errorMessage" class="error-message"></div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>线路</th>
+                        <th>水域</th>
+                        <th>时长</th>
+                        <th>参与会员</th>
+                        <th>使用艇只</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="activitiesList"></tbody>
+            </table>
+        </div>
+
+        <div id="stats" class="tab-content">
+            <h2 class="section-title">统计查询</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div>
+                    <h3 style="margin-bottom: 15px; color: #555;">艇只本月使用统计</h3>
+                    <div class="form-group">
+                        <label>选择艇只</label>
+                        <select id="statsBoat" onchange="showBoatStats()">
+                            <option value="">-- 请选择艇只 --</option>
+                        </select>
+                    </div>
+                    <div id="boatStatsResult"></div>
+                </div>
+                
+                <div>
+                    <h3 style="margin-bottom: 15px; color: #555;">会员活动历史</h3>
+                    <div class="form-group">
+                        <label>选择会员</label>
+                        <select id="statsMember" onchange="showMemberHistory()">
+                            <option value="">-- 请选择会员 --</option>
+                        </select>
+                    </div>
+                    <div id="memberHistoryResult"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title" id="modalTitle">编辑</h3>
+            <div id="modalBody"></div>
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveEdit()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5200/api';
+        let editingType = null;
+        let editingId = null;
+
+        function getSkillBadgeClass(skill) {
+            if (skill === '白水1级') return 'badge-skill-1';
+            if (skill === '白水2级') return 'badge-skill-2';
+            if (skill === '白水3级') return 'badge-skill-3';
+            if (skill === '海水') return 'badge-skill-sea';
+            return 'badge-skill-casual';
+        }
+
+        function getStatusBadgeClass(status) {
+            if (status === '可用') return 'badge-available';
+            if (status === '维修中') return 'badge-repair';
+            return 'badge-lent';
+        }
+
+        function getWaterBadgeClass(water) {
+            if (water === '湖泊') return 'badge-water-lake';
+            if (water === '河流') return 'badge-water-river';
+            if (water === '海洋') return 'badge-water-ocean';
+            return 'badge-water-reservoir';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+            
+            if (tabId === 'activities') {
+                loadActivityCheckboxes();
+            }
+            if (tabId === 'stats') {
+                loadStatsSelects();
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            setTimeout(() => {
+                errorDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        async function fetchData(url, options = {}) {
+            const response = await fetch(url, {
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            });
+            const data = await response.json();
+            if (!response.ok && data.error) {
+                throw new Error(data.error);
+            }
+            return data;
+        }
+
+        async function loadMembers() {
+            const members = await fetchData(`${API_BASE}/members`);
+            const tbody = document.getElementById('membersList');
+            tbody.innerHTML = members.map(m => `
+                <tr>
+                    <td>${m.id}</td>
+                    <td>${m.nickname}</td>
+                    <td><span class="badge ${getSkillBadgeClass(m.skill_level)}">${m.skill_level}</span></td>
+                    <td>
+                        <button class="btn btn-edit" onclick="editMember(${m.id}, '${m.nickname}', '${m.skill_level}')">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteMember(${m.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function addMember() {
+            const nickname = document.getElementById('memberNickname').value.trim();
+            const skill = document.getElementById('memberSkill').value;
+            
+            if (!nickname) {
+                alert('请输入会员昵称');
+                return;
+            }
+            
+            await fetchData(`${API_BASE}/members`, {
+                method: 'POST',
+                body: JSON.stringify({ nickname, skill_level: skill })
+            });
+            
+            document.getElementById('memberNickname').value = '';
+            loadMembers();
+        }
+
+        function editMember(id, nickname, skill) {
+            editingType = 'member';
+            editingId = id;
+            document.getElementById('modalTitle').textContent = '编辑会员';
+            document.getElementById('modalBody').innerHTML = `
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="editNickname" value="${nickname}">
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>技术等级</label>
+                    <select id="editSkill">
+                        <option value="白水1级" ${skill === '白水1级' ? 'selected' : ''}>白水1级</option>
+                        <option value="白水2级" ${skill === '白水2级' ? 'selected' : ''}>白水2级</option>
+                        <option value="白水3级" ${skill === '白水3级' ? 'selected' : ''}>白水3级</option>
+                        <option value="海水" ${skill === '海水' ? 'selected' : ''}>海水</option>
+                        <option value="休闲" ${skill === '休闲' ? 'selected' : ''}>休闲</option>
+                    </select>
+                </div>
+            `;
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        async function deleteMember(id) {
+            if (confirm('确定要删除该会员吗？')) {
+                await fetchData(`${API_BASE}/members/${id}`, { method: 'DELETE' });
+                loadMembers();
+            }
+        }
+
+        async function loadBoats() {
+            const boats = await fetchData(`${API_BASE}/boats`);
+            const tbody = document.getElementById('boatsList');
+            tbody.innerHTML = boats.map(b => `
+                <tr>
+                    <td>${b.id}</td>
+                    <td>${b.name}</td>
+                    <td>${b.type}</td>
+                    <td><span class="badge ${getStatusBadgeClass(b.status)}">${b.status}</span></td>
+                    <td>
+                        <button class="btn btn-edit" onclick="editBoat(${b.id}, '${b.name}', '${b.type}', '${b.status}')">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteBoat(${b.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function addBoat() {
+            const name = document.getElementById('boatName').value.trim();
+            const type = document.getElementById('boatType').value;
+            const status = document.getElementById('boatStatus').value;
+            
+            if (!name) {
+                alert('请输入艇名');
+                return;
+            }
+            
+            await fetchData(`${API_BASE}/boats`, {
+                method: 'POST',
+                body: JSON.stringify({ name, type, status })
+            });
+            
+            document.getElementById('boatName').value = '';
+            loadBoats();
+        }
+
+        function editBoat(id, name, type, status) {
+            editingType = 'boat';
+            editingId = id;
+            document.getElementById('modalTitle').textContent = '编辑艇只';
+            document.getElementById('modalBody').innerHTML = `
+                <div class="form-group">
+                    <label>艇名</label>
+                    <input type="text" id="editName" value="${name}">
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>类型</label>
+                    <select id="editType">
+                        <option value="皮划艇" ${type === '皮划艇' ? 'selected' : ''}>皮划艇</option>
+                        <option value="独木舟" ${type === '独木舟' ? 'selected' : ''}>独木舟</option>
+                        <option value="充气艇" ${type === '充气艇' ? 'selected' : ''}>充气艇</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>状态</label>
+                    <select id="editStatus">
+                        <option value="可用" ${status === '可用' ? 'selected' : ''}>可用</option>
+                        <option value="维修中" ${status === '维修中' ? 'selected' : ''}>维修中</option>
+                        <option value="借出" ${status === '借出' ? 'selected' : ''}>借出</option>
+                    </select>
+                </div>
+            `;
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        async function deleteBoat(id) {
+            if (confirm('确定要删除该艇只吗？')) {
+                await fetchData(`${API_BASE}/boats/${id}`, { method: 'DELETE' });
+                loadBoats();
+            }
+        }
+
+        async function loadActivityCheckboxes() {
+            const members = await fetchData(`${API_BASE}/members`);
+            const boats = await fetchData(`${API_BASE}/boats`);
+            
+            document.getElementById('activityMembers').innerHTML = members.map(m => `
+                <label class="checkbox-item">
+                    <input type="checkbox" value="${m.id}" class="member-checkbox">
+                    ${m.nickname}
+                </label>
+            `).join('');
+            
+            document.getElementById('activityBoats').innerHTML = boats.map(b => `
+                <label class="checkbox-item">
+                    <input type="checkbox" value="${b.id}" class="boat-checkbox">
+                    ${b.name} (${b.status})
+                </label>
+            `).join('');
+        }
+
+        async function loadActivities() {
+            const activities = await fetchData(`${API_BASE}/activities`);
+            const tbody = document.getElementById('activitiesList');
+            tbody.innerHTML = activities.map(a => `
+                <tr>
+                    <td>${a.date}</td>
+                    <td>${a.route_name}</td>
+                    <td><span class="badge ${getWaterBadgeClass(a.water_type)}">${a.water_type}</span></td>
+                    <td>${a.duration_hours}小时</td>
+                    <td>${a.members.map(m => m.nickname).join(', ') || '-'}</td>
+                    <td>${a.boats.map(b => b.name).join(', ') || '-'}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteActivity(${a.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function addActivity() {
+            const date = document.getElementById('activityDate').value;
+            const route = document.getElementById('activityRoute').value.trim();
+            const duration = parseInt(document.getElementById('activityDuration').value);
+            const water = document.getElementById('activityWater').value;
+            
+            const memberIds = Array.from(document.querySelectorAll('.member-checkbox:checked')).map(c => parseInt(c.value));
+            const boatIds = Array.from(document.querySelectorAll('.boat-checkbox:checked')).map(c => parseInt(c.value));
+            
+            if (!date || !route || !duration) {
+                showError('请填写完整的活动信息');
+                return;
+            }
+            
+            if (!Number.isInteger(duration) || duration <= 0) {
+                showError('活动时长必须是正整数');
+                return;
+            }
+            
+            try {
+                await fetchData(`${API_BASE}/activities`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        date,
+                        route_name: route,
+                        duration_hours: duration,
+                        water_type: water,
+                        member_ids: memberIds,
+                        boat_ids: boatIds
+                    })
+                });
+                
+                document.getElementById('activityRoute').value = '';
+                document.getElementById('activityDuration').value = '';
+                document.querySelectorAll('.member-checkbox, .boat-checkbox').forEach(c => c.checked = false);
+                
+                loadActivities();
+                loadActivityCheckboxes();
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        async function deleteActivity(id) {
+            if (confirm('确定要删除该活动记录吗？')) {
+                await fetchData(`${API_BASE}/activities/${id}`, { method: 'DELETE' });
+                loadActivities();
+            }
+        }
+
+        async function loadStatsSelects() {
+            const members = await fetchData(`${API_BASE}/members`);
+            const boats = await fetchData(`${API_BASE}/boats`);
+            
+            document.getElementById('statsMember').innerHTML = '<option value="">-- 请选择会员 --</option>' +
+                members.map(m => `<option value="${m.id}">${m.nickname}</option>`).join('');
+            
+            document.getElementById('statsBoat').innerHTML = '<option value="">-- 请选择艇只 --</option>' +
+                boats.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        }
+
+        async function showBoatStats() {
+            const boatId = document.getElementById('statsBoat').value;
+            const resultDiv = document.getElementById('boatStatsResult');
+            
+            if (!boatId) {
+                resultDiv.innerHTML = '';
+                return;
+            }
+            
+            const stats = await fetchData(`${API_BASE}/boat/${boatId}/stats`);
+            
+            resultDiv.innerHTML = `
+                <div class="stats-card">
+                    <h3>本月使用统计</h3>
+                    <div style="display: flex; gap: 30px;">
+                        <div>
+                            <div style="font-size: 0.9em; opacity: 0.8;">使用次数</div>
+                            <div class="stats-value">${stats.count} 次</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.9em; opacity: 0.8;">总时长</div>
+                            <div class="stats-value">${stats.total_hours} 小时</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function showMemberHistory() {
+            const memberId = document.getElementById('statsMember').value;
+            const resultDiv = document.getElementById('memberHistoryResult');
+            
+            if (!memberId) {
+                resultDiv.innerHTML = '';
+                return;
+            }
+            
+            const history = await fetchData(`${API_BASE}/member/${memberId}/history`);
+            
+            if (history.length === 0) {
+                resultDiv.innerHTML = `
+                    <div class="empty-state">
+                        <p>暂无活动记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            resultDiv.innerHTML = history.map(a => `
+                <div class="history-item">
+                    <div class="date">${a.date}</div>
+                    <div class="route">${a.route_name}</div>
+                    <div class="meta">
+                        <span class="badge ${getWaterBadgeClass(a.water_type)}">${a.water_type}</span>
+                        ${a.duration_hours}小时 · 
+                        艇只: ${a.boats.map(b => b.name).join(', ') || '-'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+            editingType = null;
+            editingId = null;
+        }
+
+        async function saveEdit() {
+            if (editingType === 'member') {
+                const nickname = document.getElementById('editNickname').value.trim();
+                const skill = document.getElementById('editSkill').value;
+                
+                if (!nickname) {
+                    alert('请输入会员昵称');
+                    return;
+                }
+                
+                await fetchData(`${API_BASE}/members/${editingId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ nickname, skill_level: skill })
+                });
+                loadMembers();
+            } else if (editingType === 'boat') {
+                const name = document.getElementById('editName').value.trim();
+                const type = document.getElementById('editType').value;
+                const status = document.getElementById('editStatus').value;
+                
+                if (!name) {
+                    alert('请输入艇名');
+                    return;
+                }
+                
+                await fetchData(`${API_BASE}/boats/${editingId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ name, type, status })
+                });
+                loadBoats();
+            }
+            
+            closeModal();
+        }
+
+        document.getElementById('activityDate').valueAsDate = new Date();
+
+        loadMembers();
+        loadBoats();
+        loadActivities();
+    </script>
+</body>
+</html>
